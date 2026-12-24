@@ -27,8 +27,8 @@ CONFIG = {
     "tax": 0.0020,              # 2026년 세율. 2027년 세율은 시즌 시작 전에 확인
     "slip": 0.001,
     "limit": 0.29,              # 시가가 전일 대비 이 이상 오르면 매수, 내리면 매도 실패
-    "pause_dd": 0.10, "pause_days": 5,
-    "halt_dd": 0.20,
+    "check_at": 0.50,           # 잔고가 시작 돈의 절반 이하가 되면 매수를 멈추고 중간점검
+    "min_buy_cash": 500_000,    # 쓸 수 있는 돈이 이보다 적으면 사지 않아도 된다
     "mismatch_pp": 1.5,         # 가격 변화와 등락률이 이만큼 어긋나면 자료 어긋남
     "split_ratio": 0.25,        # 이보다 크게 어긋나면 분할·증자로 보고 수량을 맞춘다
     "missing_days": 5, "missing_cut": 0.10,
@@ -162,8 +162,7 @@ def sell_fill(s, before_price):
 # ---------- 계좌 ----------
 def new_account():
     c = CONFIG["start_cash"]
-    return {"cash": c, "positions": [], "pending_sells": {}, "equity": c, "peak": c,
-            "pause_ref": c, "pause_left": 0, "halted": False}
+    return {"cash": c, "positions": [], "pending_sells": {}, "equity": c, "halted": False}
 
 
 def forced_sells(acc):
@@ -219,9 +218,7 @@ def step(acc, prev, day, order):
     if b:
         no = None
         if acc["halted"]:
-            no = "계좌 -20%로 운용 멈춤"
-        elif acc["pause_left"] > 0:
-            no = "계좌 -10%로 매수 쉬는 중"
+            no = "반토막 중간점검 중"
         elif any(p["code"] == b["code"] for p in acc["positions"]):
             no = "이미 들고 있는 종목"
         elif len(acc["positions"]) >= CONFIG["max_positions"]:
@@ -260,18 +257,9 @@ def step(acc, prev, day, order):
                 close(p, p["last"] * (1 - CONFIG["missing_cut"]), "자료에서 사라져 10% 깎아 정리")
 
     acc["equity"] = acc["cash"] + sum(p["qty"] * p["last"] for p in acc["positions"])
-    acc["peak"] = max(acc["peak"], acc["equity"])
-    acc["pause_ref"] = max(acc["pause_ref"], acc["equity"])
-    if acc["pause_left"] > 0:
-        acc["pause_left"] -= 1
-        if acc["pause_left"] == 0:
-            acc["pause_ref"] = acc["equity"]    # 쉬고 나면 그때 잔고부터 다시 잰다
-    elif acc["equity"] <= acc["pause_ref"] * (1 - CONFIG["pause_dd"]):
-        acc["pause_left"] = CONFIG["pause_days"]
-        events.append({"what": "계좌 -10%, 5거래일 매수 쉼"})
-    if not acc["halted"] and acc["equity"] <= acc["peak"] * (1 - CONFIG["halt_dd"]):
+    if not acc["halted"] and acc["equity"] <= CONFIG["start_cash"] * CONFIG["check_at"]:
         acc["halted"] = True
-        events.append({"what": "계좌 -20%, 운용 멈춤. 소유자에게 보고"})
+        events.append({"what": "계좌 반토막, 매수 멈춤. 소유자와 중간점검"})
     return trades, events
 
 
@@ -379,6 +367,12 @@ def check_order(order, acc, day, before):
         if not str(x.get("why") or "").strip():
             bad.append(f"매도 {x.get('code')}: 이유가 없음")
     b = order.get("buy")
+    leaving = ({x.get("code") for x in sells} | set(forced_sells(acc)) | set(acc["pending_sells"])) & held
+    room = len(held - leaving) < CONFIG["max_positions"]
+    if b is None and room and not acc["halted"]:
+        money = acc["cash"] + sum(p["qty"] * p["last"] for p in acc["positions"] if p["code"] in leaving)
+        if money >= CONFIG["min_buy_cash"]:
+            bad.append("자리와 돈이 있는데 사지 않음 (쉬지 않고 산다)")
     if b is not None:
         if not isinstance(b, dict):
             return bad + ["매수는 하루 한 종목만"]
@@ -396,13 +390,10 @@ def check_order(order, acc, day, before):
             bad.append("매수 금액은 0원보다 크고 200만 원 이하")
         if code in held:
             bad.append("이미 들고 있는 종목")
-        leaving = ({x.get("code") for x in sells} | set(forced_sells(acc)) | set(acc["pending_sells"])) & held
-        if len(held - leaving) >= CONFIG["max_positions"]:
+        if not room:
             bad.append("보유 종목이 5개")
         if acc["halted"]:
-            bad.append("계좌 -20%로 운용 멈춤")
-        elif acc["pause_left"] > 0:
-            bad.append("계좌 -10%로 매수 쉬는 중")
+            bad.append("반토막 중간점검 중")
     return bad
 
 

@@ -126,20 +126,17 @@ def test_missing_stock_written_down():
     assert t[0]["price"] == 9_000 and not acc["positions"]
 
 
-def test_pause_and_halt():
+def test_keeps_buying_until_half():
     acc = E.new_account()
-    acc["cash"] = 8_900_000
-    d = [day(x, stock("A", 1_000)) for x in DATES]
-    _, ev = E.step(acc, d[0], d[1], None)
-    assert acc["pause_left"] == 5 and "매수 쉼" in ev[0]["what"]
-    for i in range(1, 6):
-        t, ev = E.step(acc, d[i], d[i + 1], buy("A"))
-        assert not t and "쉬는 중" in ev[0]["what"]
-    t, _ = E.step(acc, d[6], d[7], buy("A"))
-    assert t and acc["pause_left"] == 0
-    acc["cash"] -= 1_000_000
-    E.step(acc, d[7], d[8], None)
-    assert acc["halted"]
+    d = [day(x, stock("A", 1_000), stock("B", 1_000)) for x in DATES]
+    acc["cash"] = 5_100_000                              # -49%까지는 계속 산다
+    t, ev = E.step(acc, d[0], d[1], buy("A"))
+    assert t and not ev and not acc["halted"]
+    acc["cash"] -= 200_000
+    _, ev = E.step(acc, d[1], d[2], None)
+    assert acc["halted"] and "중간점검" in ev[0]["what"]
+    t, ev = E.step(acc, d[2], d[3], {"buy": {"code": "B", "amount": 1_000_000}, "sell": [{"code": "A"}]})
+    assert [x["side"] for x in t] == ["sell"] and "중간점검" in ev[0]["what"]    # 파는 것은 된다
 
 
 def test_eligibility():
@@ -231,7 +228,13 @@ def test_late_order_and_gap():
 def test_order_check():
     d, acc = world(1)[0], E.new_account()
     assert E.check_order(draft(DATES[0]), acc, d, None) == []
-    assert E.check_order({"date": DATES[0], "note": "살 것 없음", "buy": None}, acc, d, None) == []
+    rest = {"date": DATES[0], "note": "요약", "buy": None}
+    assert "쉬지 않고" in E.check_order(rest, acc, d, None)[0]
+    assert E.check_order(rest, {**acc, "cash": 499_999}, d, None) == []
+    assert E.check_order(rest, {**acc, "halted": True}, d, None) == []
+    full = {**acc, "positions": [{"code": c, "qty": 1, "days": 1, "last": 1_000, "entry": 1_000, "alert": False} for c in "BCDEF"]}
+    assert E.check_order(rest, full, d, None) == []
+    assert "쉬지 않고" in E.check_order({**rest, "sell": [{"code": "B", "why": "x"}]}, full, d, None)[0]
     for key, val in (("why", ""), ("wrong_if", None), ("sources", []), ("amount", 2_000_001), ("amount", "많이"),
                      ("code", "069500"), ("name", "다른 이름")):
         o = copy.deepcopy(draft(DATES[0]))
