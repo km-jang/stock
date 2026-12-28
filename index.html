@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>클로드 모의 운용</title><link rel="icon" href="data:,">
+<style>
+:root{--card:#fcfcfb;--page:#f3f2ee;--ink1:#0b0b0b;--ink2:#52514e;--ink3:#73716b;--grid:#e1e0d9;--ring:rgba(11,11,11,.1);--up:#c93a3a;--down:#256abf;--me:#2a78d6;--kx:#1baf7a;--five:#eda100;--band:#d9d7ce;--mid:#9a988f;--chip:#eceae4;--warnb:#fff3d1;--warni:#6b4a00}
+@media(prefers-color-scheme:dark){:root{--card:#1a1a19;--page:#0d0d0d;--ink1:#fff;--ink2:#c3c2b7;--ink3:#98968d;--grid:#2c2c2a;--ring:rgba(255,255,255,.1);--up:#e66767;--down:#5a9df0;--me:#3987e5;--kx:#199e70;--five:#c98500;--band:#34342f;--mid:#77756c;--chip:#292927;--warnb:#3a2f10;--warni:#fad27a}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink1);font:15px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
+main{max-width:760px;margin:auto;padding:12px 14px 40px}section{background:var(--card);border:1px solid var(--ring);border-radius:12px;padding:16px;margin-top:12px}
+h1{font-size:17px;margin:0}h2{font-size:16px;margin:0 0 4px}.sub{color:var(--ink2);font-size:13px;margin:0 0 10px}.mock{background:var(--warnb);color:var(--warni);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.top span{font-size:13px;color:var(--ink2)}
+.hero{font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-top:4px}.up{color:var(--up)}.down{color:var(--down)}
+.verdict{border-top:1px solid var(--grid);margin-top:12px;padding-top:12px}.verdict b{font-size:16px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink2);margin-bottom:6px}.leg i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}.leg i.b{height:10px}
+svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}svg text{fill:var(--ink3);font-size:12px}
+.wrap{position:relative}.tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--ring);box-shadow:0 2px 10px rgba(0,0,0,.15);border-radius:8px;padding:8px 10px;font-size:12px;white-space:nowrap;display:none}
+.h{border-top:1px solid var(--grid);padding:12px 0}.h:first-of-type{border-top:0}.row{display:flex;justify-content:space-between;gap:10px}.row b:last-child{white-space:nowrap}.meta{font-size:13px;color:var(--ink2)}
+.track{position:relative;height:8px;border-radius:4px;background:var(--chip);margin:12px 0 4px}.track s{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink3)}.track em{position:absolute;top:0;height:8px;border-radius:4px}
+.ends{position:relative;height:18px;font-size:12px;color:var(--ink3)}.ends span{position:absolute;transform:translateX(-50%);white-space:nowrap}.ends span:first-child{transform:none;left:0}
+details{margin-top:4px}summary{cursor:pointer;font-size:13px;color:var(--ink2);padding:6px 0}details p{margin:2px 0 6px;font-size:14px}
+.t{display:grid;grid-template-columns:78px 1fr 58px;gap:8px;align-items:center;font-size:13px;width:100%;border:0;background:none;color:inherit;font-family:inherit;padding:5px 0;text-align:left;cursor:pointer}.t .bar{position:relative;height:14px}.t .bar u{position:absolute;left:50%;top:-5px;height:24px;width:1px;background:var(--mid)}.t .bar em{position:absolute;height:14px}.t span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.why{display:none;font-size:13px;color:var(--ink2);background:var(--chip);border-radius:8px;padding:8px 10px;margin:2px 0 6px}.why.on{display:block}
+table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}td,th{padding:4px;text-align:right;border-bottom:1px solid var(--grid)}
+.leg b{color:var(--ink1);font-variant-numeric:tabular-nums}.sub:empty{display:none}a{color:var(--down)}p,summary,.why{overflow-wrap:anywhere}.do{margin:0 0 10px}.do b{display:block}.t:focus-visible,summary:focus-visible{outline:2px solid var(--me);outline-offset:2px}.t{min-height:44px}summary{padding:10px 0}.scroll{overflow-x:auto}
+</style></head><body><main>
+<div class="mock">가상 돈으로 하는 모의 운용입니다. 실제 투자가 아니고 투자 권유도 아닙니다.</div>
+<div class="top"><h1>클로드 모의 운용</h1><span id="when"></span></div>
+<section id="msg"><div class="meta" id="msgt">기록을 불러오는 중입니다.</div></section>
+<div id="app" hidden>
+<section><div class="meta">지금 계좌 (1,000만 원으로 시작, 낸 비용은 뺀 값)</div><div class="hero" id="eq"></div><div id="ret"></div>
+<div class="verdict"><b id="v"></b><div class="meta" id="v2"></div></div></section>
+<section><h2>실력인가 운인가</h2><p class="sub">회색 띠는 같은 날 같은 금액으로 종목만 무작위로 고른 계좌 1,000개 중 가운데 90%입니다. 파란 선이 띠 위로 나가야 실력으로 봅니다.</p>
+<div class="leg" id="leg"></div>
+<div class="wrap" id="w"><svg id="c" role="img" aria-label="클로드와 비교 계좌의 수익률"></svg><div class="tip" id="tip"></div></div>
+<details><summary>표로 보기</summary><div class="scroll"><table id="tb"></table></div></details></section>
+<section><h2 id="dh"></h2><div id="today"></div></section>
+<section><h2>지금 들고 있는 종목</h2><p class="sub">세로 표시 두 개는 손절선(-5%)과 산 값입니다.</p><div id="hold"></div></section>
+<section><h2>끝난 거래</h2><p class="sub" id="cs"></p><div id="closed"></div></section>
+</div></main>
+<script src="screen.js"></script></body></html>
