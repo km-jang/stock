@@ -1,0 +1,58 @@
+{
+ "start": "2026-12-28",
+ "last": "2026-12-28",
+ "before": null,
+ "config": {
+  "start_cash": 10000000,
+  "max_positions": 5,
+  "max_buy": 2000000,
+  "stop": 0.05,
+  "max_hold": 10,
+  "min_cap_100m": 3000,
+  "min_turnover": 3000000000,
+  "fee": 0.00015,
+  "tax": 0.002,
+  "slip": 0.001,
+  "limit": 0.29,
+  "check_at": 0.5,
+  "min_buy_cash": 500000,
+  "mismatch_pp": 1.5,
+  "split_ratio": 0.25,
+  "missing_days": 5,
+  "missing_cut": 0.1,
+  "rivals": 1000
+ },
+ "claude": {
+  "cash": 10000000,
+  "positions": [],
+  "pending_sells": {},
+  "equity": 10000000,
+  "halted": false
+ },
+ "five": {
+  "cash": 10000000,
+  "positions": [],
+  "pending_sells": {},
+  "equity": 10000000,
+  "halted": false
+ },
+ "index": {
+  "value": null,
+  "last": null
+ },
+ "curve": [
+  {
+   "d": "2026-12-28",
+   "claude": 10000000,
+   "five": 10000000,
+   "index": 10000000,
+   "p5": 10000000,
+   "p50": 10000000,
+   "p95": 10000000,
+   "top_pct": 50.0
+  }
+ ],
+ "trades": [],
+ "events": [],
+ "orders": {}
+}
