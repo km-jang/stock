@@ -1,7 +1,7 @@
 {
  "start": "2026-12-28",
- "last": "2026-12-28",
- "before": null,
+ "last": "2026-12-29",
+ "before": "2026-12-28",
  "config": {
   "start_cash": 10000000,
   "max_positions": 5,
@@ -23,22 +23,50 @@
   "rivals": 1000
  },
  "claude": {
-  "cash": 10000000,
-  "positions": [],
+  "cash": 8000813.2769665,
+  "positions": [
+   {
+    "code": "018880",
+    "name": "한온시스템",
+    "qty": 514,
+    "entry": 3888.8849999999998,
+    "cost": 1999186.7230335001,
+    "bought": "2026-12-29",
+    "days": 1,
+    "last": 3945.0,
+    "missing": 0,
+    "alert": false,
+    "slot": "2026-12-29:018880"
+   }
+  ],
   "pending_sells": {},
-  "equity": 10000000,
+  "equity": 10028543.276966501,
   "halted": false
  },
  "five": {
-  "cash": 10000000,
-  "positions": [],
+  "cash": 8067780.2105,
+  "positions": [
+   {
+    "code": "006120",
+    "name": "SK디스커버리",
+    "qty": 25,
+    "entry": 77277.2,
+    "cost": 1932219.7895000002,
+    "bought": "2026-12-29",
+    "days": 1,
+    "last": 77400.0,
+    "missing": 0,
+    "alert": false,
+    "slot": "2026-12-29:006120"
+   }
+  ],
   "pending_sells": {},
-  "equity": 10000000,
+  "equity": 10002780.2105,
   "halted": false
  },
  "index": {
-  "value": null,
-  "last": null
+  "value": 10137864.459716182,
+  "last": 81115.0
  },
  "curve": [
   {
@@ -50,9 +78,32 @@
    "p50": 10000000,
    "p95": 10000000,
    "top_pct": 50.0
+  },
+  {
+   "d": "2026-12-29",
+   "claude": 10028543,
+   "five": 10002780,
+   "index": 10137864,
+   "p5": 9936316,
+   "p50": 10036253,
+   "p95": 10202405,
+   "top_pct": 56.4
   }
  ],
- "trades": [],
+ "trades": [
+  {
+   "d": "2026-12-29",
+   "side": "buy",
+   "code": "018880",
+   "name": "한온시스템",
+   "price": 3888.88,
+   "qty": 514,
+   "amount": 1999187,
+   "slot": "2026-12-29:018880"
+  }
+ ],
  "events": [],
- "orders": {}
+ "orders": {
+  "2026-12-28": "36aea08b70d77ff847a72d0e1cc7dd5c62f8dea076a269f0e92d2823fe90b797"
+ }
 }
